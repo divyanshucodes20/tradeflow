@@ -1,44 +1,40 @@
+
+from decimal import Decimal
+
 from rest_framework import serializers
-from .models import Order
 
 
-class OrderSerializer(serializers.ModelSerializer):
+class OrderCreateSerializer(serializers.Serializer):
 
-    class Meta:
-        model = Order
+    account_id = serializers.CharField(
+        max_length=50,
+        trim_whitespace=True
+    )
 
-        fields = [
-            "order_id",
-            "account_id",
-            "ticker",
-            "side",
-            "quantity",
-            "limit_price",
-            "status",
-            "created_at",
-        ]
+    ticker = serializers.RegexField(
+        regex=r"^[A-Za-z][A-Za-z0-9.-]{0,19}$"
+    )
 
-        read_only_fields = [
-            "order_id",
-            "status",
-            "created_at",
-        ]
+    side = serializers.ChoiceField(
+        choices=["BUY", "SELL"]
+    )
+
+    quantity = serializers.IntegerField(
+        min_value=1
+    )
+
+    limit_price = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        min_value=Decimal("0.01")
+    )
+
+    def validate_account_id(self, value):
+        if not value:
+            raise serializers.ValidationError(
+                "Account ID cannot be empty."
+            )
+        return value
 
     def validate_ticker(self, value):
-        return value.strip().upper()
-
-    def validate_quantity(self, value):
-        if value <= 0:
-            raise serializers.ValidationError(
-                "Quantity must be greater than zero."
-            )
-
-        return value
-
-    def validate_limit_price(self, value):
-        if value <= 0:
-            raise serializers.ValidationError(
-                "Limit price must be positive."
-            )
-
-        return value
+        return value.upper()

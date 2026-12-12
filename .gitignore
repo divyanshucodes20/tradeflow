@@ -11,6 +11,7 @@ env/
 # Django local databases
 **/db.sqlite3
 **/db.sqlite3-journal
+services/portfolio_service/portfolio.sqlite3
 
 # Secrets and local environment
 .env

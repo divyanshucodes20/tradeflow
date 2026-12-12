@@ -1,6 +1,6 @@
 from django.urls import path
-from .views import OrderCreateView
+from .views import OrderCreateAPIView
 
 urlpatterns = [
-    path("", OrderCreateView.as_view(), name="create-order"),
+    path("", OrderCreateAPIView.as_view(), name="order-create"),
 ]
